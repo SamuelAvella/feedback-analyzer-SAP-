@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-900 text-slate-100 min-h-screen py-10 px-4">
+
+<div class="max-w-5xl mx-auto">
+
+<header class="bg-slate-800 border border-slate-700 rounded-xl p-8 mb-8 shadow-lg">
+    <h1 class="text-3xl font-semibold tracking-tight">
+        Feedback Analyzer
+    </h1>
+    <p class="text-slate-400 mt-1">
+        Análisis inteligente de reseñas de clientes
+    </p>
+</header>
+
+<main class="bg-slate-800 border border-slate-700 rounded-xl p-8 shadow-lg">
+
+    <!-- TABS -->
+    <div class="flex gap-2 mb-6 border-b border-slate-700">
+        <button 
+            class="tab-btn active px-4 py-2 font-medium text-sm rounded-t-lg transition"
+            data-tab="text"
+        >
+            ✍️ Texto
+        </button>
+        <button 
+            class="tab-btn px-4 py-2 font-medium text-sm rounded-t-lg transition"
+            data-tab="audio"
+        >
+            🎤 Audio
+        </button>
+        <button 
+            class="tab-btn px-4 py-2 font-medium text-sm rounded-t-lg transition"
+            data-tab="image"
+        >
+            📷 Imagen
+        </button>
+    </div>
+
+
+    <!-- CONTENIDO: TEXTO -->
+    <div class="tab-content" id="text-content">
+        <h2 class="text-2xl font-semibold mb-1">Análisis de texto</h2>
+        <p class="text-slate-400 mb-6">
+            Introduce una reseña para analizar sentimiento, entidades y frases clave.
+        </p>
+
+        <form id="text-form" class="space-y-6">
+            <div>
+                <label class="block text-sm text-slate-300 mb-2">
+                    Texto de la reseña
+                </label>
+                <textarea
+                    id="text-input"
+                    rows="6"
+                    class="w-full px-4 py-3 rounded-lg bg-slate-900 border border-slate-700
+                           text-slate-100 placeholder-slate-500
+                           focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                    placeholder="Ejemplo: El producto es excelente, pero el servicio fue lento..."
+                    required
+                ></textarea>
+                <small id="char-counter" class="block mt-1 text-right text-slate-500 text-sm">
+                    0 / 5000 caracteres
+                </small>
+            </div>
+
+            <button
+                type="submit"
+                class="w-full py-3 rounded-lg font-medium text-white
+                       bg-blue-600 hover:bg-blue-700 transition shadow-md"
+            >
+                <span class="btn-text">Analizar texto</span>
+                <span class="btn-loading hidden">Analizando…</span>
+            </button>
+        </form>
+
+        <div id="error-message"
+             class="hidden mt-6 bg-red-900/30 border border-red-700 rounded-lg p-4">
+            <p class="text-red-300 text-sm font-medium"></p>
+        </div>
+
+        <div id="text-results"
+             class="hidden mt-10 pt-8 border-t border-slate-700">
+
+            <h3 class="text-xl font-semibold mb-6">Resultados del análisis</h3>
+
+            <div class="bg-slate-900 border border-slate-700 rounded-lg p-6 mb-6">
+                <h4 class="text-lg font-medium mb-4">Sentimiento general</h4>
+                <div id="sentiment-general"></div>
+            </div>
+
+            <div id="opinions-card"
+                 class="hidden bg-slate-900 border border-slate-700 rounded-lg p-6 mb-6">
+                <h4 class="text-lg font-medium mb-4">Opiniones por aspecto</h4>
+                <div id="opinions-list" class="space-y-3"></div>
+            </div>
+
+            <div id="entities-card"
+                 class="hidden bg-slate-900 border border-slate-700 rounded-lg p-6 mb-6">
+                <h4 class="text-lg font-medium mb-4">Entidades detectadas</h4>
+                <div id="entities-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div id="keyphrases-card"
+                 class="hidden bg-slate-900 border border-slate-700 rounded-lg p-6">
+                <h4 class="text-lg font-medium mb-4">Frases clave</h4>
+                <div id="keyphrases-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div id="categories-card"
+                class="hidden bg-slate-900 border border-slate-700 rounded-lg p-6 mb-6">
+                <h4 class="text-lg font-medium mb-4">📂 Categorías detectadas</h4>
+                <div id="categories-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div id="recommendations-card"
+                class="hidden bg-slate-900 border border-slate-700 rounded-lg p-6">
+                <h4 class="text-lg font-medium mb-4">💡 Recomendaciones</h4>
+                <ul id="recommendations-list"
+                    class="list-disc ml-6 space-y-2 text-slate-300"></ul>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CONTENIDO: AUDIO -->
+    <div class="tab-content hidden" id="audio-content">
+        <h2 class="text-2xl font-semibold mb-1">Análisis de audio</h2>
+        <p class="text-slate-400 mb-6">
+            Sube una grabación de voz para transcribir y analizar.
+        </p>
+
+        <form id="audio-form" class="space-y-6">
+            <div>
+                <label class="block text-sm text-slate-300 mb-2">
+                    Archivo de audio (MP3, WAV)
+                </label>
+                <div class="border-2 border-dashed border-slate-600 rounded-lg p-8 text-center hover:border-blue-500 transition cursor-pointer">
+                    <input 
+                        type="file" 
+                        id="audio-input" 
+                        accept=".mp3,.wav,.ogg,.m4a"
+                        class="hidden"
+                        required
+                    >
+                    <label for="audio-input" class="cursor-pointer">
+                        <div class="text-4xl mb-2">🎤</div>
+                        <p class="text-slate-400">
+                            <span class="text-blue-400 font-medium">Click para seleccionar</span> un archivo
+                        </p>
+                        <p class="text-sm text-slate-500 mt-1">Máx. 10MB</p>
+                        <p id="audio-filename" class="text-sm text-blue-400 mt-3 font-medium"></p>
+                    </label>
+                </div>
+            </div>
+
+            <button
+                type="submit"
+                class="w-full py-3 rounded-lg font-medium text-white
+                       bg-blue-600 hover:bg-blue-700 transition shadow-md"
+            >
+                <span class="audio-btn-text">Analizar audio</span>
+                <span class="audio-btn-loading hidden">Procesando…</span>
+            </button>
+        </form>
+
+        <div id="audio-error-message"
+             class="hidden mt-6 bg-red-900/30 border border-red-700 rounded-lg p-4">
+            <p class="text-red-300 text-sm font-medium"></p>
+        </div>
+
+        <div id="audio-results"
+             class="hidden mt-10 pt-8 border-t border-slate-700">
+
+            <h3 class="text-xl font-semibold mb-6">Resultados del análisis</h3>
+
+            <div class="bg-slate-900 border border-slate-700 rounded-lg p-6 mb-6">
+                <h4 class="text-lg font-medium mb-4">📝 Transcripción</h4>
+                <p id="audio-transcription" class="text-slate-300 italic"></p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-700 rounded-lg p-6 mb-6">
+                <h4 class="text-lg font-medium mb-4">Sentimiento general</h4>
+                <div id="audio-sentiment-general"></div>
+            </div>
+
+            <div id="audio-opinions-card"
+                 class="hidden bg-slate-900 border border-slate-700 rounded-lg p-6 mb-6">
+                <h4 class="text-lg font-medium mb-4">Opiniones por aspecto</h4>
+                <div id="audio-opinions-list" class="space-y-3"></div>
+            </div>
+
+            <div id="audio-entities-card"
+                 class="hidden bg-slate-900 border border-slate-700 rounded-lg p-6 mb-6">
+                <h4 class="text-lg font-medium mb-4">Entidades detectadas</h4>
+                <div id="audio-entities-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div id="audio-keyphrases-card"
+                 class="hidden bg-slate-900 border border-slate-700 rounded-lg p-6">
+                <h4 class="text-lg font-medium mb-4">Frases clave</h4>
+                <div id="audio-keyphrases-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+             <div id="audio-categories-card"
+                class="hidden bg-slate-900 border border-slate-700 rounded-lg p-6 mb-6">
+                <h4 class="text-lg font-medium mb-4">📂 Categorías detectadas</h4>
+                <div id="audio-categories-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div id="audio-recommendations-card"
+                class="hidden bg-slate-900 border border-slate-700 rounded-lg p-6">
+                <h4 class="text-lg font-medium mb-4">💡 Recomendaciones</h4>
+                <ul id="audio-recommendations-list"
+                    class="list-disc ml-6 space-y-2 text-slate-300"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENIDO: IMAGEN -->
+    <div class="tab-content hidden" id="image-content">
+        <h2 class="text-2xl font-semibold mb-1">Análisis de imagen</h2>
+        <p class="text-slate-400 mb-6">
+            Sube una foto para detectar rostros, emociones, objetos y texto.
+        </p>
+
+        <form id="image-form" class="space-y-6">
+            <div>
+                <label class="block text-sm text-slate-300 mb-2">
+                    Archivo de imagen (JPG, PNG)
+                </label>
+                <div
+                id="image-dropzone"
+                class="border-2 border-dashed border-slate-600 rounded-lg p-6 text-center
+                        hover:border-blue-500 transition cursor-pointer"
+                >
+                    <input 
+                        type="file" 
+                        id="image-input" 
+                        accept=".jpg,.jpeg,.png"
+                        class="hidden"
+                        required
+                    >
+
+                    <label for="image-input" class="cursor-pointer block">
+                        <!-- Estado vacío -->
+                        <div id="image-placeholder">
+                            <div class="text-4xl mb-2">📷</div>
+                            <p class="text-slate-400">
+                                <span class="text-blue-400 font-medium">Click para seleccionar</span> una imagen
+                            </p>
+                            <p class="text-sm text-slate-500 mt-1">JPG o PNG | Máx. 10MB</p>
+                            <p id="image-filename" class="text-sm text-blue-400 mt-3 font-medium"></p>
+                        </div>
+
+                        <!-- Preview -->
+                        <div id="image-preview-wrapper" class="hidden">
+                            <img
+                                id="image-preview"
+                                class="max-h-64 mx-auto rounded-lg border border-slate-600"
+                                alt="Preview de imagen"
+                            />
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <button
+                type="submit"
+                class="w-full py-3 rounded-lg font-medium text-white
+                    bg-blue-600 hover:bg-blue-700 transition shadow-md"
+            >
+                <span class="image-btn-text">Analizar imagen</span>
+                <span class="image-btn-loading hidden">Procesando…</span>
+            </button>
+        </form>
+
+        <div id="image-error-message"
+            class="hidden mt-6 bg-red-900/30 border border-red-700 rounded-lg p-4">
+            <p class="text-red-300 text-sm font-medium"></p>
+        </div>
+
+        <div id="image-results"
+            class="hidden mt-10 pt-8 border-t border-slate-700">
+            
+            <h3 class="text-xl font-semibold mb-6">Resultados del análisis</h3>
+
+            <!-- Rostros -->
+            <div id="faces-card" class="bg-slate-900 border border-slate-700 rounded-lg p-6 mb-6">
+                <h4 class="text-lg font-medium mb-4">👤 Rostros detectados</h4>
+                <div id="faces-list"></div>
+            </div>
+
+            <!-- Objetos -->
+            <div id="objects-card" class="bg-slate-900 border border-slate-700 rounded-lg p-6 mb-6">
+                <h4 class="text-lg font-medium mb-4">🏷️ Objetos y productos</h4>
+                <div id="objects-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Texto OCR -->
+            <div id="text-ocr-card" class="hidden bg-slate-900 border border-slate-700 rounded-lg p-6">
+                <h4 class="text-lg font-medium mb-4">📝 Texto detectado</h4>
+                <p id="text-ocr-content" class="text-slate-300"></p>
+            </div>
+        </div>
+    </div>
+
+</main>
+</div>
+
+<script src="/static/main.js"></script>
+</body>
+</html>

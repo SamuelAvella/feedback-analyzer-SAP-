@@ -1,0 +1,1 @@
+# Solo indica que 'app/' es un paquete de Python.
